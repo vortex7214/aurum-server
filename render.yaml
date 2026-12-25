@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: aurum-server
+    runtime: docker
+    plan: starter
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /api/health
+    envVars:
+      - key: DATA_DIR
+        value: /data
+      - key: AURUM_PUBLIC_URL
+        sync: false
+    disk:
+      name: aurum-data
+      mountPath: /data
+      sizeGB: 1
