@@ -1005,8 +1005,9 @@ function createApp(db) {
   add('DELETE', '/api/v1/app/aparelhos/:id', (c) => { auth(c); return aparelhos(); });
   add('GET', '/api/v1/app/aparelhos/:id', (c) => { auth(c); return aparelhos(); });
 
-  add('POST', '/api/v1/coleta', async (c) => { await readBody(c.req).catch(() => null); return { ok: true, success: true }; });
-  add('POST', '/api/v1/editor', async (c) => { await readBody(c.req).catch(() => null); return { ok: true, success: true }; });
+  const logReport = (kind, text) => { try { console.log(`[report:${kind}] ${String(text || '').slice(0, 6000)}`); } catch { /* ignore */ } };
+  add('POST', '/api/v1/coleta', async (c) => { const b = await readBody(c.req).catch(() => ''); logReport('coleta', b); return { ok: true, success: true }; });
+  add('POST', '/api/v1/editor', async (c) => { const b = await readBody(c.req).catch(() => ''); logReport('editor', b); return { ok: true, success: true }; });
   add('POST', '/api/analytics/track', async (c) => {
     const b = await readJson(c.req, { optional: true }).catch(() => ({}));
     const u = currentUser(db, c.req);
@@ -1303,6 +1304,9 @@ function createApp(db) {
     let url;
     try { url = new URL(req.url, 'http://local'); } catch { return send(res, 400, { error: 'BAD_URL' }); }
     if (method === 'OPTIONS') return send(res, 204, {});
+    if (method !== 'GET' && url.pathname.startsWith('/api/') && !url.pathname.startsWith('/api/analytics/')) {
+      console.log(`[api] ${method} ${url.pathname}`);
+    }
 
     let matchedPath = false;
     for (const r of routes) {
