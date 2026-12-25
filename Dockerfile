@@ -7,6 +7,9 @@ ENV DATA_DIR=/data
 
 COPY server.js ./
 
+# Optional Postgres driver: only used when DATABASE_URL points to a Postgres host that is not Neon.
+RUN npm install --no-audit --no-fund --omit=dev pg@8
+
 VOLUME ["/data"]
 EXPOSE 8080
 
